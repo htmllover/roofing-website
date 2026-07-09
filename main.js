@@ -1,163 +1,175 @@
 /* ============================================================
-   Summit Roofing Co. — Main JavaScript
-   Handles: sticky header, mobile nav, scroll animations, smooth scroll
+   USA Home Roofing — main.js
+   Landing page interactions: nav, booking modal, animations
    ============================================================ */
 
 (function () {
   'use strict';
 
-  // Mark body as JS-ready so fade-in animations activate.
-  // Without this class, all content remains visible (graceful degradation).
-  document.body.classList.add('js-ready');
+  /* ---------- Header scroll effect ---------- */
   const header = document.getElementById('site-header');
-  const SCROLL_THRESHOLD = 40;
+  const onScroll = () => {
+    header.classList.toggle('scrolled', window.scrollY > 20);
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
 
-  function updateHeader() {
-    if (window.scrollY > SCROLL_THRESHOLD) {
-      header.classList.add('scrolled');
-    } else {
-      header.classList.remove('scrolled');
-    }
-  }
-
-  window.addEventListener('scroll', updateHeader, { passive: true });
-  updateHeader(); // run on load
-
-  // ---------- Mobile hamburger menu ----------
+  /* ---------- Mobile hamburger ---------- */
   const hamburger = document.getElementById('hamburger');
-  const navLinks = document.getElementById('nav-links');
-
-  hamburger.addEventListener('click', function () {
-    const isOpen = navLinks.classList.toggle('open');
-    hamburger.classList.toggle('open');
-    hamburger.setAttribute('aria-expanded', isOpen);
-
-    // Prevent body scroll when nav is open
-    document.body.style.overflow = isOpen ? 'hidden' : '';
+  const navLinks  = document.getElementById('nav-links');
+  hamburger.addEventListener('click', () => {
+    const open = navLinks.classList.toggle('open');
+    hamburger.classList.toggle('active', open);
+    hamburger.setAttribute('aria-expanded', String(open));
   });
 
-  // Close mobile nav when a link is clicked
-  navLinks.querySelectorAll('a').forEach(function (link) {
-    link.addEventListener('click', function () {
+  // Close nav on link click (mobile)
+  navLinks.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
       navLinks.classList.remove('open');
-      hamburger.classList.remove('open');
+      hamburger.classList.remove('active');
       hamburger.setAttribute('aria-expanded', 'false');
-      document.body.style.overflow = '';
     });
   });
 
-  // ---------- Scroll-triggered fade-in animations ----------
-  const fadeElements = document.querySelectorAll('.fade-in');
+  /* ---------- Booking Modal ---------- */
+  const modal       = document.getElementById('booking-modal');
+  const modalClose  = document.getElementById('modal-close');
+  const mService    = document.getElementById('m-service');
+  const modalForm   = document.getElementById('modal-booking-form');
+  const modalSuccess = document.getElementById('modal-success');
+  const modalSuccessClose = document.getElementById('modal-success-close');
 
-  // Check for reduced-motion preference
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (prefersReducedMotion) {
-    // Immediately show all elements if reduced motion is preferred
-    fadeElements.forEach(function (el) {
-      el.classList.add('visible');
-    });
-  } else {
-    const observerOptions = {
-      root: null,
-      rootMargin: '0px 0px -60px 0px',
-      threshold: 0.1,
-    };
-
-    const fadeObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          fadeObserver.unobserve(entry.target); // Only animate once
-        }
-      });
-    }, observerOptions);
-
-    fadeElements.forEach(function (el) {
-      fadeObserver.observe(el);
-    });
+  function openModal(serviceValue) {
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    // Pre-select service in the modal
+    if (serviceValue && mService) {
+      const opt = [...mService.options].find(o => o.value === serviceValue);
+      if (opt) mService.value = serviceValue;
+    }
+    // Focus first input after animation
+    setTimeout(() => {
+      const first = modal.querySelector('input, select');
+      if (first) first.focus();
+    }, 350);
   }
 
-  // ---------- Smooth scroll for anchor links ----------
-  document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
-    anchor.addEventListener('click', function (e) {
-      const targetId = this.getAttribute('href');
-      if (targetId === '#') return;
+  function closeModal() {
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+    // Reset success state after close animation
+    setTimeout(() => {
+      modalForm.hidden = false;
+      modalSuccess.hidden = true;
+      modalForm.reset();
+    }, 300);
+  }
 
-      const targetEl = document.querySelector(targetId);
-      if (targetEl) {
-        e.preventDefault();
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
+  // All "open booking" triggers
+  document.querySelectorAll('.open-booking').forEach(el => {
+    el.addEventListener('click', () => {
+      const service = el.dataset.service || '';
+      openModal(service);
     });
   });
 
-  // ---------- Mobile Dropdowns ----------
-  // Allow clicking parent links on mobile to toggle dropdowns instead of navigating
-  document.querySelectorAll('.nav-item > a').forEach(function(link) {
-    link.addEventListener('click', function(e) {
-      if (window.innerWidth <= 1023) {
-        const parent = this.parentElement;
-        if (parent.querySelector('.dropdown')) {
-          e.preventDefault();
-          parent.classList.toggle('open');
-        }
-      }
-    });
+  // Close via button
+  modalClose.addEventListener('click', closeModal);
+
+  // Close via overlay click
+  modal.addEventListener('click', e => {
+    if (e.target === modal) closeModal();
   });
 
-  // ---------- Accordion / FAQ Toggle ----------
-  document.querySelectorAll('.accordion-trigger').forEach(function(trigger) {
-    trigger.addEventListener('click', function() {
-      const item = this.parentElement;
-      const isOpen = item.classList.contains('open');
-      
-      // Close all others
-      document.querySelectorAll('.accordion-item').forEach(function(other) {
-        other.classList.remove('open');
-        other.querySelector('.accordion-trigger').setAttribute('aria-expanded', 'false');
-      });
-
-      // Toggle current
-      if (!isOpen) {
-        item.classList.add('open');
-        this.setAttribute('aria-expanded', 'true');
-      }
-    });
+  // Close via Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && modal.classList.contains('active')) closeModal();
   });
 
-  // ---------- Simple form handling (prevent default, show feedback) ----------
-  const form = document.getElementById('cta-form');
-  if (form) {
-    form.addEventListener('submit', function (e) {
+  // Modal form submit
+  modalForm.addEventListener('submit', e => {
+    e.preventDefault();
+    modalForm.hidden = true;
+    modalSuccess.hidden = false;
+  });
+
+  // Modal success close
+  if (modalSuccessClose) {
+    modalSuccessClose.addEventListener('click', closeModal);
+  }
+
+  /* ---------- Main booking form submit ---------- */
+  const mainForm = document.getElementById('main-booking-form');
+  if (mainForm) {
+    mainForm.addEventListener('submit', e => {
       e.preventDefault();
-
-      const btn = document.getElementById('cta-submit');
-      const originalText = btn.textContent;
-
-      btn.textContent = 'Sending…';
+      const btn = mainForm.querySelector('[type=submit]');
+      btn.textContent = '✓ Request Received!';
       btn.disabled = true;
-      btn.style.opacity = '0.7';
-
-      // Simulate form submission
-      setTimeout(function () {
-        btn.textContent = '✓ Request Sent — We\'ll Call You Soon';
-        btn.style.background = 'var(--color-pine)';
-        btn.style.borderColor = 'var(--color-pine)';
-        btn.style.color = '#fff';
-        btn.style.opacity = '1';
-
-        // Reset after a few seconds
-        setTimeout(function () {
-          btn.textContent = originalText;
-          btn.disabled = false;
-          btn.style.background = '';
-          btn.style.borderColor = '';
-          btn.style.color = '';
-          form.reset();
-        }, 4000);
-      }, 1200);
+      btn.style.background = '#16a34a';
+      btn.style.borderColor = '#16a34a';
+      // Sync service selection to modal select if visitor scrolls back
+      const svc = document.getElementById('bf-service');
+      if (svc && mService) mService.value = svc.value;
     });
   }
+
+  /* ---------- Intersection Observer — fade in ---------- */
+  const fadeEls = document.querySelectorAll(
+    '.service-card, .review-card, .process-step, .gallery-item, .location-card, .stat-item, .feature-item'
+  );
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  fadeEls.forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(28px)';
+    el.style.transition = `opacity .5s ease ${i * 0.06}s, transform .5s ease ${i * 0.06}s`;
+    io.observe(el);
+  });
+
+  /* ---------- Smooth number counter (stats) ---------- */
+  const statNums = document.querySelectorAll('.stat-number[data-target]');
+  const statsIo  = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      const el     = entry.target;
+      const target = parseInt(el.dataset.target, 10);
+      const plus   = target >= 100 ? '+' : '+';
+      const duration = 1600;
+      const start    = performance.now();
+      const tick = (now) => {
+        const elapsed  = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        const eased    = 1 - Math.pow(1 - progress, 3); // ease-out cubic
+        const current  = Math.round(eased * target);
+        el.textContent = (current >= 1000
+          ? current.toLocaleString()
+          : current) + (progress >= 1 ? plus : '');
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+      statsIo.unobserve(el);
+    });
+  }, { threshold: 0.5 });
+
+  statNums.forEach(el => statsIo.observe(el));
+
+  /* ---------- Smooth anchor scrolling for nav links ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(link => {
+    link.addEventListener('click', e => {
+      const target = document.querySelector(link.getAttribute('href'));
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
 
 })();
