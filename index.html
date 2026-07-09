@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/css/styles.css">
 </head>
 <body>
 
@@ -55,25 +55,8 @@
     <section class="hero" id="hero">
       <!-- Glowing wave overlays -->
       <div class="hero-glow-mid" aria-hidden="true"></div>
-      <div class="hero-waves" aria-hidden="true">
-        <svg viewBox="0 0 1440 560" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-          <!-- Wave lines: orange glow -->
-          <path d="M0,280 C180,200 360,360 540,280 C720,200 900,360 1080,280 C1260,200 1380,320 1440,280" fill="none" stroke="#E8612A" stroke-width="2.5" stroke-opacity=".9"/>
-          <path d="M0,310 C200,230 380,390 560,310 C740,230 920,390 1100,310 C1280,230 1380,350 1440,310" fill="none" stroke="#E8612A" stroke-width="1.5" stroke-opacity=".55"/>
-          <path d="M0,340 C160,260 340,400 520,340 C700,280 880,400 1060,340 C1240,280 1360,370 1440,340" fill="none" stroke="rgba(255,140,80,.7)" stroke-width="1" stroke-opacity=".4"/>
-          <!-- Wave lines: violet-blue glow -->
-          <path d="M0,220 C200,300 400,160 600,220 C800,280 1000,160 1200,220 C1350,260 1420,200 1440,220" fill="none" stroke="#8B5CF6" stroke-width="2" stroke-opacity=".75"/>
-          <path d="M0,190 C180,270 360,130 540,190 C720,250 900,130 1080,190 C1260,250 1380,170 1440,190" fill="none" stroke="#6D28D9" stroke-width="1.5" stroke-opacity=".5"/>
-          <!-- Wave lines: teal glow -->
-          <path d="M0,400 C240,340 480,460 720,400 C960,340 1200,460 1440,400" fill="none" stroke="#06B6D4" stroke-width="1.5" stroke-opacity=".5"/>
-          <path d="M0,430 C220,370 460,490 700,430 C940,370 1180,490 1440,430" fill="none" stroke="#0891B2" stroke-width="1" stroke-opacity=".3"/>
-          <!-- Horizontal accent lines -->
-          <line x1="0" y1="140" x2="1440" y2="140" stroke="rgba(232,97,42,.08)" stroke-width="1"/>
-          <line x1="0" y1="420" x2="1440" y2="420" stroke="rgba(139,92,246,.08)" stroke-width="1"/>
-        </svg>
-      </div>
       <div class="wrap hero-grid">
-        <div class="hero-text">
+        <div class="hero-text hero-text-overlay">
           <div class="hero-badge">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             GAF Master Elite® Certified Contractor
@@ -830,6 +813,6 @@
     <button class="btn btn-primary open-booking" data-service="Free Estimate" id="sticky-book-btn">Book Free Estimate</button>
   </div>
 
-  <script src="main.js"></script>
+  <script src="assets/js/main.js"></script>
 </body>
 </html>
